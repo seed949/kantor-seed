@@ -96,8 +96,10 @@ jadwal yang mengikuti ritme yang sudah ada, dan apa yang dibaca/ditulis di
   status `ide`).
 - **Baca:** item `adobe-stock` status `ide`.
 - **Tulis:** file jadi + status `ide` → `produksi` → `antre`; log run.
-- **Batas:** mulai 10 Des kembali maks **4 file/hari** (9 Des adalah
-  pengecualian 18 file). Kategori "Nature" jangan dipakai.
+- **Batas:** mulai 10 Des maks **8 file/hari** (4 file per sesi generate,
+  09:00 + 13:00) — upload 19:00 mengupload SEMUA file antre hari itu
+  (keputusan Seed 9 Des 22:42 WIB, menggantikan batas maks 4/hari).
+  Kategori "Nature" jangan dipakai.
 
 ### 3.3 `produksi-tiktok-rakit` (disarankan)
 - **Jadwal:** sesuai jadwal video TikTok berikutnya (V7 belum diputuskan —
@@ -171,6 +173,9 @@ jadwal yang mengikuti ritme yang sudah ada, dan apa yang dibaca/ditulis di
 - **Jadwal:** setiap hari **19:00 WIB** (upload + submit ke review).
 - **Tugas:** upload file hasil Produksi (status `antre`) ke Adobe Stock,
   submit ke review (bukan draf), catat Adobe ID tiap file.
+- **Batas (diperbarui Seed 9 Des 22:42 WIB):** upload SEMUA file berstatus
+  `antre` yang digenerate hari itu (maks 8 file/hari, 2 sesi × 4 file) —
+  tidak ada lagi pemilihan 4 terbaik; batas maks 4/hari DIBATALKAN.
 - **Baca:** item `adobe-stock` status `antre`; jumlah In review sebelum
   upload.
 - **Tulis:** status → `terposting` + `detail.files` (Adobe ID, judul,
