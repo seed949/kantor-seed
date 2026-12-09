@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "periode": "2026-12-03 s.d. 2026-12-09",
+    "diperbarui": "2026-12-09",
+    "sumber": "threads-cli insights-overview"
+  },
+  "channels": {
+    "threads-bujeel01": {
+      "followers": 1,
+      "posts_periode": 8,
+      "likes": 3,
+      "replies_diterima": 6,
+      "reposts": 0,
+      "quotes": 0,
+      "views": 1220,
+      "net_followers": 0,
+      "catatan": "Periode 2026-12-03 s.d. 2026-12-09 (WIB), sumber insights-overview. Perubahan vs periode sebelumnya: views -2.63368%, likes -40%, replies -62.5%, reposts +0%. Demografi followers tidak tersedia dari Threads."
+    },
+    "threads-masbud94": {
+      "followers": 0,
+      "posts_periode": 6,
+      "likes": 2,
+      "replies_diterima": 13,
+      "reposts": 0,
+      "quotes": 0,
+      "views": 365,
+      "net_followers": 0,
+      "catatan": "Periode 2026-12-03 s.d. 2026-12-09 (WIB), sumber insights-overview. Perubahan vs periode sebelumnya: views +676.596%, likes +0%, replies -18.75%, reposts +0%. Demografi followers tidak tersedia dari Threads."
+    },
+    "youtube-seedtv": {
+      "catatan": "butuh OAuth Fase 4 — belum tersedia"
+    },
+    "pinterest": {
+      "catatan": "belum ada sumber API — dicatat manual"
+    },
+    "tiktok-seed10270": {
+      "catatan": "tidak ada API mudah — dicatat manual"
+    },
+    "adobe-stock": {
+      "catatan": "dicek manual lewat browser — In review 23 per 9 Des 19:05 WIB"
+    }
+  }
+}

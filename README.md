@@ -4,9 +4,12 @@ Bank konten + antrean sebagai **data bersama** untuk semua channel Seed.
 Satu file state (`konten-bank.json`) yang dibaca dan ditulis oleh semua cron
 Dorry — bukan lagi catatan tersebar di memory dan file-file terpisah.
 
-Fase 1 dari sistem "Kantor" (riset: `~/workspace/riset-kantor-yogi/laporan.md`).
+Fase 1–5 dari sistem "Kantor" (riset: `~/workspace/riset-kantor-yogi/laporan.md`).
 Terinspirasi dashboard "Kantor" Yogi Hermawan, dibangun sendiri versi Seed,
-gratis, tanpa beli apa pun.
+gratis, tanpa beli apa pun. Status: Fase 1 bank konten, Fase 2 dashboard live,
+Fase 3 tiga peran agen, Fase 4 skrip + panduan API, Fase 5 analitik — semuanya
+selesai dibangun 9 Des 2026. Yang masih butuh Seed: klik OAuth YouTube/Facebook
+(Fase 4) — lihat `panduan-setup-api.md`.
 
 Repo: https://github.com/seed949/kantor-seed
 
@@ -143,15 +146,30 @@ setiap selesai run (pola git push via GitHub API — sudah terbukti di
 dramadesk/bridge-amazon). Space "Kantor" 3D yang ada tetap dipakai sebagai
 tampilan; dashboard data ini pelengkapnya.
 
-## Rencana Fase 3–5 (ringkas, dari laporan riset)
+## Status Fase 3–5 — SELESAI 9 Des 2026
 
-- **Fase 3:** formalkan 3 peran agen (Riset & Naskah, Produksi, Posting &
-  Analitik) sebagai brief subagent + cron worker di bawah Dorry.
-- **Fase 4:** posting via API resmi (YouTube Data API, Facebook Graph API)
-  — butuh Seed buat proyek Google Cloud + Facebook App dan klik OAuth
-  sendiri di HP.
-- **Fase 5:** analitik otomatis (YouTube Analytics, Threads insights,
-  Pinterest) ke dashboard.
+- **Fase 3 — tiga peran agen formal** (Dorry = kepala produksi/leader, bukan
+  3 akun terpisah): brief peran di `agen/agen-riset-naskah.md`,
+  `agen/agen-produksi.md`, `agen/agen-posting-analitik.md`; cara kerja tim di
+  `cara-kerja-tim.md`; penugasan awal ke pekerjaan nyata di
+  `penugasan-awal.md`; spesifikasi cron worker di `agen/cron-worker.md`
+  (spesifikasi saja — tidak ada cron baru yang dibuat/diaktifkan).
+- **Fase 4 — posting via API resmi (persiapan):** skrip `skrip/upload_youtube.py`
+  (YouTube Data API v3, upload selalu `private`, dry-run default, live hanya
+  dengan `--live` + file persetujuan) dan `skrip/post_facebook.py` (Graph API
+  ke Page Akun Receh, aturan yang sama); hasil uji dry-run di
+  `skrip/TEST-DRY-RUN.md`; panduan setup untuk Seed di
+  `panduan-setup-api.md` (buat proyek Google Cloud + OAuth di HP sendiri,
+  buat Facebook App + Page token; Blogger dilewati karena Seed belum punya
+  blog). **Tanpa langkah Seed itu, Fase 4 belum bisa jalan.**
+- **Fase 5 — analitik otomatis (persiapan):** `skrip/threads_insights.py`
+  (baca insights Threads via threads-cli, read-only) + `statistik.json`
+  (snapshot nyata 3–9 Des 2026: @bujeel01 1.220 views / @masbud.94 365 views)
+  + `statistik-schema.md` + `laporan-mingguan-template.md` + spesifikasi
+  analitik YouTube di `analitik-youtube-spec.md` (juga digabung ke
+  `panduan-setup-api.md` bagian D; butuh OAuth yang sama dengan Fase 4).
+
+Catatan build Fase 3–5: `BUILD-NOTES-FASE3-5.md`.
 
 ## Yang TIDAK dilakukan di repo ini
 
