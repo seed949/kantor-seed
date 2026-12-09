@@ -3,10 +3,13 @@
 **Untuk siapa:** Seed. Semua langkah di sini dikerjakan dari **HP** (Seed tidak
 punya PC). Dorry yang menyiapkan perintah dan skripnya; **Seed yang klik**.
 
-**Status:** Fase 4 (posting via API resmi) **BELUM BISA JALAN** sebelum langkah
-di bawah ini selesai. Yang sudah jadi: dua skrip di folder `skrip/`
-(`upload_youtube.py` dan `post_facebook.py`) — keduanya sudah diuji dalam mode
-dry-run dan siap dipakai begitu kredensial ada.
+**Status (diperbarui 9 Des 2026 22:15 WIB):** YouTube **SELESAI** — OAuth jadi
+9 Des 2026 21:26 WIB, token tersimpan, channel SeedTV ID terverifikasi
+(37 subscriber, 8 video). Facebook **BELUM** — App 'Kantor Seed' sedang
+dibuat, terkendala verifikasi nomor HP Meta (lihat bagian B). Dua skrip di
+folder `skrip/` (`upload_youtube.py` dan `post_facebook.py`) sudah diuji
+dalam mode dry-run; `upload_youtube.py` siap dipakai, `post_facebook.py`
+menunggu token Page.
 
 **Aturan yang tetap berlaku:**
 - Semua ini **gratis** — tidak ada pembayaran, deposit, atau fee di langkah
@@ -22,8 +25,16 @@ dry-run dan siap dipakai begitu kredensial ada.
 
 ## A. YouTube — YouTube Data API v3 (untuk upload Shorts SeedTV ID)
 
+**Status: SELESAI 9 Des 2026 21:26 WIB.** Proyek yang kepakai 'My First
+Project' (pemilih proyek tidak menunjukkan proyek 'Kantor Seed' saat setup).
+Client OAuth 'Kantor Seed Desktop' 279581140223-7536... (terbuat 2x — satunya
+279581140223-osas..., jangan dihapus sembarangan). Token tersimpan di
+`~/.config/kantor-seed/youtube_token.json`; scope upload + readonly +
+yt-analytics.readonly; terverifikasi `channels.list mine=true` (SeedTV ID,
+37 subscriber, 8 video).
+
 Tujuan akhir: Dorry bisa upload video drama sebagai **private** lewat API,
-lalu Seed mengubahnya ke publik manual di YouTube Studio.
+lalu Dorry mengubahnya ke publik lewat browser setelah Seed setujui per video.
 
 ### A.1. Buat proyek Google Cloud (gratis)
 
@@ -114,11 +125,13 @@ yang menjalankan dan mengklik persetujuan.
   private.** Ini aturan Google, bukan aturan Dorry.
 - Karena itu skrip **dikunci** ke `privacyStatus: "private"` — tidak bisa
   diubah jadi publik lewat API.
-- **Cara Seed mengubah ke publik:** buka aplikasi **YouTube Studio** di HP →
-  Content → pilih video yang baru diupload (status Private) → ketuk pensil
-  (Edit) → Visibility → **Public** → Save. Selesai.
+- **Cara video diubah ke publik:** **Dorry yang mengubah lewat browser**
+  (YouTube Studio, login akun SeedTV ID) **setelah Seed setujui per video**.
+  Seed TIDAK perlu buka Studio sendiri. Dorry tidak perlu mengabari tiap
+  kali — Seed dapat notifikasi YouTube sendiri; kabari hanya kalau gagal.
 - Momen inilah persetujuan publiknya: video tidak akan pernah tayang publik
-  sebelum Seed sendiri yang mengubahnya di Studio.
+  tanpa persetujuan Seed per video — yang berubah hanya siapa yang mengklik,
+  bukan siapa yang memutuskan.
 - (Opsional, nanti saja) Kalau suatu hari Seed mau proyeknya terverifikasi
   Google supaya bisa upload langsung publik, itu proses pengajuan terpisah di
   Google Cloud Console — tidak wajib untuk Fase 4 jalan.
@@ -130,6 +143,13 @@ yang menjalankan dan mengklik persetujuan.
 Tujuan akhir: Dorry bisa posting teks/foto/video ke **Page Akun Receh**
 (page id `1497552973439451`) lewat API resmi. Drama Reels hanya ke Page ini —
 **tidak pernah ke profil pribadi**.
+
+**Status 9 Des 2026 22:14 WIB: TERKENDALA** — App 'Kantor Seed' sedang
+dibuat; Meta meminta verifikasi nomor HP, tapi halaman developer menolak
+nomor yang sudah ada di Pusat Akun (sudah dicoba semua: nomor sama persis,
+kode negara +62, refresh halaman, mode desktop). Login developer harus
+pakai akun Facebook utama/pribadi Seed (Budi Abu Maryam), bukan akun Page.
+Opsi verifikasi kartu kredit **TIDAK dipakai**. Lanjut besok.
 
 ### B.1. Buat Facebook App
 
@@ -230,9 +250,10 @@ Google Cloud, satu kali proses persetujuan oleh Seed:
 - Token hasil OAuth dipakai untuk upload (Fase 4) **dan** untuk analitik
   (Fase 5) — tidak perlu OAuth kedua.
 
-Status saat ini (9 Des 2026): **OAuth belum tersedia.** Sampai Seed
-menyelesaikannya, channel `youtube-seedtv` di `statistik.json` hanya berisi
-catatan "butuh OAuth Fase 4 — belum tersedia".
+Status saat ini (9 Des 2026 21:26 WIB): **OAuth TERSEDIA.** Token sudah jadi
+dan terverifikasi (`channels.list mine=true` OK — SeedTV ID, 37 subscriber,
+8 video). Channel `youtube-seedtv` di `statistik.json` sudah bisa diisi
+angka nyata.
 
 ### Endpoint yang dipakai
 
@@ -311,8 +332,9 @@ monetisasi — tidak relevan).
 ### Catatan penting
 
 - **Proyek API yang belum terverifikasi Google hanya bisa upload sebagai
-  private** — video harus diubah ke publik manual di YouTube Studio.
-  Ini batasan Fase 4, bukan Fase 5, tapi memakai proyek yang sama.
+  private** — video diubah ke publik oleh Dorry lewat browser setelah Seed
+  setujui per video. Ini batasan Fase 4, bukan Fase 5, tapi memakai proyek
+  yang sama.
 - **Kuota Data API v3 default 10.000 unit/hari** — analitik mingguan di
   atas hanya memakai puluhan unit, jadi tidak mengganggu jatah upload
   (~6 upload/hari @ 1.600 unit).
@@ -332,9 +354,11 @@ tidak bisa dikerjakan Dorry, karena semuanya butuh:
 - klik persetujuan OAuth **di HP Seed sendiri**,
 - keputusan Seed sendiri (nama proyek, izin yang dicentang).
 
-**Tanpa langkah ini, Fase 4 belum bisa jalan.** Skripnya sudah siap dan sudah
-diuji (dry-run), tapi tanpa token dari Seed, skrip hanya bisa validasi —
-tidak bisa upload/posting apa pun.
+**Langkah YouTube (A.1–A.4) SELESAI 9 Des 2026** — upload via API sudah
+bisa jalan. **Langkah Facebook (B.1–B.3) masih menunggu Seed** (terkendala
+verifikasi nomor HP, lanjut besok). Tanpa token Facebook, hanya posting
+Facebook yang belum bisa jalan via API — sementara itu posting tetap manual
+dari HP seperti biasa.
 
 **Cara Dorry memandu saat Seed mengerjakan:**
 1. Seed bilang "gas setup YouTube" (atau Facebook) — Dorry pandu langkah
