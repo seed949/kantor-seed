@@ -8,8 +8,7 @@ Fase 1–5 dari sistem "Kantor" (riset: `~/workspace/riset-kantor-yogi/laporan.m
 Terinspirasi dashboard "Kantor" Yogi Hermawan, dibangun sendiri versi Seed,
 gratis, tanpa beli apa pun. Status: Fase 1 bank konten, Fase 2 dashboard live,
 Fase 3 tiga peran agen, Fase 4 skrip + panduan API, Fase 5 analitik — semuanya
-selesai dibangun 9 Des 2026. Yang masih butuh Seed: klik OAuth YouTube/Facebook
-(Fase 4) — lihat `panduan-setup-api.md`.
+selesai dibangun 9 Des 2026. Yang masih butuh Seed: Page token Facebook Akun Receh (Fase 4) — lihat `panduan-setup-api.md`. OAuth YouTube SELESAI 9 Des 2026 21:26 WIB (token tersimpan, SeedTV ID 37 subscriber, 8 video).
 
 Repo: https://github.com/seed949/kantor-seed
 
@@ -26,6 +25,7 @@ Repo: https://github.com/seed949/kantor-seed
 | `adobe-stock` | Adobe Stock contributor "Multy 01" |
 | `lynk` | Toko Lynk.id https://lynk.id/tyaid |
 | `hackathon` | Hackathon Open Agentic Web — DramaDesk |
+| `makefun` | Make.fun — bounty gratis (lomba menulis) |
 
 ## Skema `konten-bank.json`
 
@@ -159,9 +159,8 @@ tampilan; dashboard data ini pelengkapnya.
   dengan `--live` + file persetujuan) dan `skrip/post_facebook.py` (Graph API
   ke Page Akun Receh, aturan yang sama); hasil uji dry-run di
   `skrip/TEST-DRY-RUN.md`; panduan setup untuk Seed di
-  `panduan-setup-api.md` (buat proyek Google Cloud + OAuth di HP sendiri,
-  buat Facebook App + Page token; Blogger dilewati karena Seed belum punya
-  blog). **Tanpa langkah Seed itu, Fase 4 belum bisa jalan.**
+  `panduan-setup-api.md` (buat proyek Google Cloud + OAuth di HP sendiri — **SELESAI 9 Des 2026 21:26 WIB, token tersimpan + terverifikasi SeedTV ID 37 subscriber/8 video** — buat Facebook App + Page token; Blogger dilewati karena Seed belum punya
+  blog). **Facebook masih butuh Page token Seed; upload YouTube via API sudah bisa jalan.**
 - **Fase 5 — analitik otomatis (persiapan):** `skrip/threads_insights.py`
   (baca insights Threads via threads-cli, read-only) + `statistik.json`
   (snapshot nyata 3–9 Des 2026: @bujeel01 1.220 views / @masbud.94 365 views)
