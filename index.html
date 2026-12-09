@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kantor Seed — Dashboard</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f4;
+    --text:#1c2430; --muted:#5b6b7c; --border:#d8dee6;
+    --accent:#0b6e4f; --accent-soft:#e2f3ec;
+    --ide:#5b6b7c; --naskah:#9a6a00; --produksi:#6a4fb3;
+    --antre:#b45309; --terposting:#0b6e4f; --gagal:#b3261e;
+    --chip-bg:#eef1f4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12161c; --surface:#1b212a; --surface-2:#242c37;
+      --text:#e8edf2; --muted:#9aa8b8; --border:#323d4b;
+      --accent:#4cc38a; --accent-soft:#173528;
+      --ide:#9aa8b8; --naskah:#e3b341; --produksi:#b39df5;
+      --antre:#f5a623; --terposting:#4cc38a; --gagal:#f28b82;
+      --chip-bg:#242c37;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:16px 14px 48px}
+  header{padding:8px 2px 4px}
+  h1{margin:0; font-size:1.6rem; letter-spacing:-.01em}
+  .sub{color:var(--muted); margin:2px 0 0; font-size:.95rem}
+  .meta-line{color:var(--muted); font-size:.88rem; margin-top:8px}
+  .meta-line b{color:var(--text)}
+  button.reload{
+    margin-top:10px; padding:8px 14px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text); font-size:.92rem; cursor:pointer;
+  }
+  button.reload:active{transform:translateY(1px)}
+  h2{font-size:1.15rem; margin:28px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--border)}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  @media (max-width:520px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  .stat{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:12px 14px;
+  }
+  .stat .num{font-size:1.7rem; font-weight:700; line-height:1.1}
+  .stat .lbl{font-size:.9rem; color:var(--muted); margin-top:2px}
+  .stat.st-ide .num{color:var(--ide)}
+  .stat.st-naskah .num{color:var(--naskah)}
+  .stat.st-produksi .num{color:var(--produksi)}
+  .stat.st-antre .num{color:var(--antre)}
+  .stat.st-terposting .num{color:var(--terposting)}
+  .stat.st-gagal .num{color:var(--gagal)}
+  table{width:100%; border-collapse:collapse; background:var(--surface);
+    border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:.93rem}
+  th,td{padding:9px 10px; text-align:left; border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  th{color:var(--muted); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em}
+  td.num{text-align:right; font-weight:700}
+  th.num{text-align:right}
+  .card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:13px 14px; margin-bottom:10px;
+  }
+  .card h3{margin:0 0 4px; font-size:1.02rem}
+  .badge{
+    display:inline-block; font-size:.78rem; font-weight:600;
+    padding:2px 8px; border-radius:999px; background:var(--chip-bg);
+    color:var(--muted); margin-right:6px; vertical-align:middle;
+  }
+  .badge.st-ide{color:var(--ide)}
+  .badge.st-naskah{color:var(--naskah)}
+  .badge.st-produksi{color:var(--produksi)}
+  .badge.st-antre{color:var(--antre)}
+  .badge.st-terposting{color:var(--terposting)}
+  .badge.st-gagal{color:var(--gagal)}
+  .jadwal{font-size:.9rem; color:var(--muted); margin:2px 0 6px}
+  .jadwal b{color:var(--text)}
+  .catatan{font-size:.92rem; margin:6px 0 0; white-space:pre-wrap}
+  .link-btn{
+    display:inline-block; margin-top:8px; padding:6px 12px; border-radius:8px;
+    background:var(--accent-soft); color:var(--accent);
+    text-decoration:none; font-weight:600; font-size:.9rem;
+  }
+  details{margin-top:8px; font-size:.92rem}
+  details summary{cursor:pointer; font-weight:600; color:var(--accent)}
+  details .draf{
+    margin:8px 0 0; padding:10px 12px; background:var(--surface-2);
+    border-radius:8px; white-space:pre-wrap; word-break:break-word;
+  }
+  .ide-list{list-style:none; margin:0; padding:0}
+  .ide-list li{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:.94rem;
+  }
+  .ide-list .jadwal{margin:0}
+  .empty{color:var(--muted); font-size:.94rem}
+  .note-box{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:13px 14px; margin-bottom:10px; font-size:.93rem;
+  }
+  .note-box h3{margin:0 0 4px; font-size:1rem}
+  .note-box p{margin:4px 0; white-space:pre-wrap}
+  .error{
+    background:#fdecea; color:#7a1f1a; border:1px solid #f5c6c2;
+    border-radius:12px; padding:16px; margin-top:16px; font-size:.95rem;
+  }
+  @media (prefers-color-scheme: dark){
+    .error{background:#3d1a18; color:#f5c6c2; border-color:#6b2b27}
+  }
+  footer{margin-top:32px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--border); padding-top:12px}
+  footer a{color:var(--accent)}
+  .loading{color:var(--muted); padding:24px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏢 Kantor Seed</h1>
+    <p class="sub">Bank konten + antrean semua channel — data live dari <code>konten-bank.json</code>.</p>
+    <p class="meta-line" id="updated">Memuat data…</p>
+    <button class="reload" id="reloadBtn" type="button">↻ Muat ulang data</button>
+  </header>
+
+  <main id="app"><p class="loading">Memuat data bank konten…</p></main>
+
+  <footer>
+    Data dari <a href="https://github.com/seed949/kantor-seed/blob/main/konten-bank.json">konten-bank.json</a> di repo
+    <a href="https://github.com/seed949/kantor-seed">seed949/kantor-seed</a>.<br>
+    Revisi data: ubah <code>konten-bank.json</code>. Revisi tampilan: ubah <code>index.html</code>.
+    Publish/balas Threads dan upload ke akun publik tetap butuh persetujuan fresh Seed.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STATUS_ORDER = ["ide","naskah","produksi","antre","terposting","gagal"];
+  var STATUS_LABEL = {
+    ide:"Ide", naskah:"Naskah", produksi:"Produksi",
+    antre:"Antre", terposting:"Terposting", gagal:"Gagal"
+  };
+  var CHANNEL_LABEL = {
+    "youtube-seedtv":"YouTube — SeedTV ID",
+    "facebook-akun-receh":"Facebook — Akun Receh",
+    "threads-bujeel01":"Threads — @bujeel01",
+    "threads-masbud94":"Threads — @masbud.94",
+    "tiktok-seed10270":"TikTok — @seed10270",
+    "pinterest":"Pinterest — @multy0",
+    "adobe-stock":"Adobe Stock — Multy 01",
+    "lynk":"Lynk.id",
+    "hackathon":"Hackathon — DramaDesk"
+  };
+  var CHANNEL_ORDER = Object.keys(CHANNEL_LABEL);
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  var BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  function fmtTanggal(str){
+    if(!str) return "";
+    var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?/);
+    if(!m) return String(str);
+    var sisa = String(str).slice(m[0].length).trim();
+    var tgl = parseInt(m[3],10) + " " + BULAN[parseInt(m[2],10)-1] + " " + m[1];
+    if(m[4]) tgl += ", " + m[4] + ":" + m[5] + " WIB";
+    if(sisa) tgl += " " + sisa;
+    return tgl;
+  }
+  function jadwalSortKey(str){
+    if(!str) return 0;
+    var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+    if(!m) return 0;
+    var d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)));
+    return d.getTime();
+  }
+
+  function badge(item){
+    return '<span class="badge st-' + esc(item.status) + '">' + esc(STATUS_LABEL[item.status] || item.status) + '</span>'
+      + '<span class="badge">' + esc(CHANNEL_LABEL[item.channel] || item.channel) + '</span>';
+  }
+  function jadwalHtml(item){
+    if(!item.jadwal) return "";
+    return '<p class="jadwal">🗓️ <b>' + esc(fmtTanggal(item.jadwal)) + '</b></p>';
+  }
+  function catatanHtml(item){
+    if(!item.catatan) return "";
+    return '<p class="catatan">' + esc(item.catatan) + '</p>';
+  }
+  function drafHtml(item){
+    var d = item.detail || {};
+    var teks = d.draf || d.teks_disetujui || null;
+    if(!teks) return "";
+    return '<details><summary>Lihat draf teks</summary><p class="draf">' + esc(teks) + '</p></details>';
+  }
+  function linkHtml(item, label){
+    if(!item.link) return "";
+    return '<a class="link-btn" href="' + esc(item.link) + '" target="_blank" rel="noopener">' + esc(label || "Buka") + ' ↗</a>';
+  }
+
+  function render(data){
+    var items = data.items || [];
+    var meta = data.meta || {};
+    var app = document.getElementById("app");
+
+    var byStatus = {};
+    STATUS_ORDER.forEach(function(s){ byStatus[s] = 0; });
+    var byChannel = {};
+    CHANNEL_ORDER.forEach(function(c){ byChannel[c] = { total:0, perStatus:{} }; });
+    items.forEach(function(it){
+      if(byStatus[it.status] != null) byStatus[it.status]++;
+      var ch = byChannel[it.channel];
+      if(ch){ ch.total++; ch.perStatus[it.status] = (ch.perStatus[it.status]||0)+1; }
+    });
+
+    document.getElementById("updated").innerHTML =
+      "Terakhir diperbarui: <b>" + esc(fmtTanggal(meta.last_updated)) + "</b> &nbsp;•&nbsp; Total <b>" + items.length + " item</b>";
+
+    var h = "";
+
+    // Ringkasan per status
+    h += "<h2>Ringkasan</h2><div class='grid'>";
+    STATUS_ORDER.forEach(function(s){
+      h += '<div class="stat st-' + s + '"><div class="num">' + byStatus[s] + '</div><div class="lbl">' + STATUS_LABEL[s] + '</div></div>';
+    });
+    h += "</div>";
+
+    // Per channel
+    h += "<h2>Per channel</h2><table><thead><tr><th>Channel</th><th class='num'>Total</th><th>Rincian</th></tr></thead><tbody>";
+    CHANNEL_ORDER.forEach(function(c){
+      var ch = byChannel[c];
+      var rincian = STATUS_ORDER.filter(function(s){ return ch.perStatus[s]; })
+        .map(function(s){ return ch.perStatus[s] + " " + STATUS_LABEL[s].toLowerCase(); }).join(", ");
+      h += "<tr><td>" + esc(CHANNEL_LABEL[c]) + "</td><td class='num'>" + ch.total + "</td><td>" + esc(rincian || "—") + "</td></tr>";
+    });
+    h += "</tbody></table>";
+
+    // Antrean (antre + naskah)
+    var antre = items.filter(function(it){ return it.status === "antre" || it.status === "naskah"; });
+    h += "<h2>⏳ Antrean — perlu dikirim / disetujui</h2>";
+    if(!antre.length){
+      h += '<p class="empty">Tidak ada antrean saat ini.</p>';
+    } else {
+      antre.forEach(function(it){
+        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + drafHtml(it) + linkHtml(it, "Buka tautan") + '</div>';
+      });
+    }
+
+    // Sedang produksi
+    var prod = items.filter(function(it){ return it.status === "produksi"; });
+    h += "<h2>🎬 Sedang produksi</h2>";
+    if(!prod.length){
+      h += '<p class="empty">Tidak ada yang sedang diproduksi.</p>';
+    } else {
+      prod.forEach(function(it){
+        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + linkHtml(it, "Buka") + '</div>';
+      });
+    }
+
+    // Baru terposting
+    var posted = items.filter(function(it){ return it.status === "terposting"; })
+      .sort(function(a,b){ return jadwalSortKey(b.jadwal) - jadwalSortKey(a.jadwal); });
+    h += "<h2>✅ Baru terposting</h2>";
+    if(!posted.length){
+      h += '<p class="empty">Belum ada yang terposting.</p>';
+    } else {
+      posted.forEach(function(it){
+        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + linkHtml(it, "Buka hasil") + '</div>';
+      });
+    }
+
+    // Ide berikutnya
+    var ide = items.filter(function(it){ return it.status === "ide"; });
+    h += "<h2>💡 Ide berikutnya</h2>";
+    if(!ide.length){
+      h += '<p class="empty">Belum ada ide tercatat.</p>';
+    } else {
+      h += '<ul class="ide-list">';
+      ide.forEach(function(it){
+        h += '<li><b>' + esc(it.judul) + '</b><br><span class="badge">' + esc(CHANNEL_LABEL[it.channel] || it.channel) + '</span>'
+          + (it.jadwal ? '<span class="jadwal">' + esc(fmtTanggal(it.jadwal)) + '</span>' : '') + '</li>';
+      });
+      h += '</ul>';
+    }
+
+    // Panel meta: Flow + Threads
+    h += "<h2>⚙️ Status akun &amp; limit</h2>";
+    var fk = meta.flow_kredit || {};
+    if((fk.akun || []).length){
+      h += '<div class="note-box"><h3>Kredit Flow (Google Veo/Flow)</h3><table><thead><tr><th>Akun</th><th class="num">Saldo</th><th>Refresh</th></tr></thead><tbody>';
+      fk.akun.forEach(function(a){
+        h += "<tr><td>" + esc(a.email) + "</td><td class='num'>" + (a.saldo == null ? "?" : esc(a.saldo)) + "</td><td>" + esc(fmtTanggal(a.refresh)) + "</td></tr>";
+      });
+      h += "</tbody></table>" + (fk.catatan ? "<p>" + esc(fk.catatan) + "</p>" : "") + "</div>";
+    }
+    var tl = meta.threads_limit || {};
+    if(tl.bujeel01 || tl.masbud94){
+      h += '<div class="note-box"><h3>Limit tulis Threads (teramati)</h3>';
+      if(tl.bujeel01) h += "<p><b>@bujeel01:</b> " + esc(tl.bujeel01) + "</p>";
+      if(tl.masbud94) h += "<p><b>@masbud.94:</b> " + esc(tl.masbud94) + "</p>";
+      h += "</div>";
+    }
+
+    app.innerHTML = h;
+  }
+
+  function load(){
+    var app = document.getElementById("app");
+    app.innerHTML = '<p class="loading">Memuat data bank konten…</p>';
+    fetch("konten-bank.json", { cache: "no-store" })
+      .then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(data){ render(data); })
+      .catch(function(err){
+        app.innerHTML = '<div class="error"><b>Gagal memuat data bank konten.</b><br>'
+          + 'Dashboard tidak bisa menampilkan antrean karena <code>konten-bank.json</code> tidak termuat (' + esc(err.message) + ').<br>'
+          + 'Coba tekan tombol “Muat ulang data” atau periksa koneksi, lalu buka lagi halaman ini.</div>';
+        document.getElementById("updated").textContent = "Data belum termuat.";
+      });
+  }
+
+  document.getElementById("reloadBtn").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
