@@ -3,13 +3,15 @@
 **Untuk siapa:** Seed. Semua langkah di sini dikerjakan dari **HP** (Seed tidak
 punya PC). Dorry yang menyiapkan perintah dan skripnya; **Seed yang klik**.
 
-**Status (diperbarui 9 Des 2026 22:15 WIB):** YouTube **SELESAI** — OAuth jadi
+**Status (diperbarui 9 Des 2026 23:20 WIB):** YouTube **SELESAI** — OAuth jadi
 9 Des 2026 21:26 WIB, token tersimpan, channel SeedTV ID terverifikasi
-(37 subscriber, 8 video). Facebook **BELUM** — App 'Kantor Seed' sedang
-dibuat, terkendala verifikasi nomor HP Meta (lihat bagian B). Dua skrip di
+(37 subscriber, 8 video). Facebook **SELESAI** — App 'Kantor Seed' jadi dan
+Page token Akun Receh didapat + terverifikasi 9 Des 2026 23:20 WIB (lihat
+bagian B); token tersimpan di koneksi `custom.facebook`. Dua skrip di
 folder `skrip/` (`upload_youtube.py` dan `post_facebook.py`) sudah diuji
 dalam mode dry-run; `upload_youtube.py` siap dipakai, `post_facebook.py`
-menunggu token Page.
+siap dipakai lewat wrapper (posting live pertama belum diuji — butuh
+persetujuan fresh Seed).
 
 **Aturan yang tetap berlaku:**
 - Semua ini **gratis** — tidak ada pembayaran, deposit, atau fee di langkah
@@ -144,20 +146,26 @@ Tujuan akhir: Dorry bisa posting teks/foto/video ke **Page Akun Receh**
 (page id `1497552973439451`) lewat API resmi. Drama Reels hanya ke Page ini —
 **tidak pernah ke profil pribadi**.
 
-**Status 9 Des 2026 22:14 WIB: TERKENDALA** — App 'Kantor Seed' sedang
-dibuat; Meta meminta verifikasi nomor HP, tapi halaman developer menolak
-nomor yang sudah ada di Pusat Akun (sudah dicoba semua: nomor sama persis,
-kode negara +62, refresh halaman, mode desktop). Login developer harus
-pakai akun Facebook utama/pribadi Seed (Budi Abu Maryam), bukan akun Page.
-Opsi verifikasi kartu kredit **TIDAK dipakai**. Lanjut besok.
+**Status 9 Des 2026 23:20 WIB: SELESAI** — Page access token Akun Receh
+sudah didapat dan terverifikasi (GET Page mengembalikan id
+`1497552973439451`, nama "Akun Receh"). Token tersimpan di koneksi terdaftar
+`custom.facebook` (Secure Vault), bukan di file. App 'Kantor Seed' dibuat
+malam 9 Des setelah verifikasi nomor HP Meta akhirnya lolos; kasus
+penggunaan "Kelola segala sesuatu di Halaman Anda" (Pages API); email kontak
+aplikasi seed.gamer001@gmail.com. Login developer harus pakai akun Facebook
+utama/pribadi Seed (Budi Abu Maryam), bukan akun Page. Opsi verifikasi kartu
+kredit **TIDAK dipakai**. App masih mode pengembangan ("Belum diterbitkan")
+— cukup untuk posting ke Page milik Seed sendiri; postingan pertama harus
+dicek visibilitasnya dari akun lain sebelum dianggap publik.
 
 ### B.1. Buat Facebook App
 
 1. Buka browser HP, buka https://developers.facebook.com/
 2. Login dengan akun Facebook Seed (yang menjadi admin Page Akun Receh).
 3. Menu **My Apps → Create App**.
-4. Pilih tipe **Other** (atau yang paling dekat: "None of these applies" /
-   "Other") → Next.
+4. Pilih kasus penggunaan **"Kelola segala sesuatu di Halaman Anda"**
+   (Pages API) → Next. (Tidak ada pilihan tipe "Other" di alur baru Meta —
+   tipe aplikasi mengikuti kasus penggunaan.)
 5. App name: `Kantor Seed`, App contact email: email Seed → **Create App**.
    (Mungkin diminta verifikasi kata sandi / kode — itu normal.)
 
@@ -175,7 +183,16 @@ Opsi verifikasi kartu kredit **TIDAK dipakai**. Lanjut besok.
    - `pages_show_list`
    - `pages_read_engagement`
    - `pages_manage_posts`
-   - `pages_manage_engagement` (opsional, untuk balas komentar nanti)
+   - `pages_manage_engagement` (untuk balas komentar nanti)
+   - `pages_read_user_content` — **wajib ikut**: `pages_manage_engagement`
+     diam-diam butuh izin ini sebagai dependensi; kalau tidak ditambahkan,
+     dialog OAuth gagal dengan `Invalid Scopes: pages_read_user_content`
+     padahal izin itu tidak pernah diminta. (Jebakan ini sempat membuat
+     Dorry salah arah menyuruh menghapusnya — yang benar menambahkannya.)
+   Izin-izin di atas harus ditambahkan dulu di halaman **Kustomisasikan**
+   kasus penggunaan (tabel "Izin dan fitur", tombol "+ Tambah" per baris)
+   sampai statusnya "Siap untuk pengujian", kalau tidak, Explorer tidak
+   bisa menambahkannya (awalnya cuma 2 izin yang bisa dipilih).
    Lalu **Generate**.
 3. Login Facebook (kalau diminta) dan izinkan aplikasi mengakses Page Akun Receh.
 4. Token yang muncul adalah **User access token (pendek)** — berlaku sekitar
@@ -186,37 +203,51 @@ Opsi verifikasi kartu kredit **TIDAK dipakai**. Lanjut besok.
      khusus Page itu. Salin token itu.
    - Token Page dari langkah ini masih **pendek** (berlaku ~1 jam) kalau user
      token-nya pendek.
-6. Untuk **token panjang** (berlaku ~60 hari, yang dipakai skrip):
+6. Untuk **token panjang** (yang dipakai skrip):
    - Buka https://developers.facebook.com/tools/debug/accesstoken/ (Access
-     Token Debugger) → tempel token Page → ketuk **Extend Access Token**
-     (atau **Debug** lalu **Extend**).
-   - Token panjang yang dihasilkan berlaku **~60 hari**. Simpan token ini.
-   - Setiap ~60 hari token harus diperpanjang dengan cara yang sama (Dorry
-     akan ingatkan; perpanjangan tidak butuh app review ulang).
-   - **Token panjang vs pendek:** pendek = jam-an (untuk coba-coba saja);
-     panjang = ~60 hari (untuk dipakai skrip). Tidak ada token Page yang
-     permanen tanpa proses khusus — 60 hari adalah yang normal.
+     Token Debugger) → tempel **user token** → ketuk **Extend Access Token**.
+     Token user panjang yang dihasilkan berlaku **~60 hari**.
+   - Kembali ke Graph API Explorer, ganti isi kolom Token Akses dengan
+     token user panjang itu, jalankan lagi `GET /me/accounts` — token Page
+     Akun Receh yang muncul dari situ **tidak kedaluwarsa** (Page token dari
+     user token panjang memang tidak punya masa berlaku; cek di Debugger —
+     harus tertulis Expires: Never).
+   - Token user panjang perlu diperpanjang tiap ~60 hari dengan cara yang
+     sama, lalu ulangi `GET /me/accounts` untuk token Page yang baru
+     (Dorry akan ingatkan; perpanjangan tidak butuh app review ulang).
 
 ### B.4. Simpan token (untuk Dorry, bukan Seed)
 
-- Token disimpan sebagai environment variable saat skrip dijalankan:
-  `KANTOR_FB_PAGE_TOKEN` (dan `KANTOR_FB_PAGE_ID` kalau Page-nya berubah —
-  default sudah `1497552973439451`).
+- Token Page tersimpan di koneksi terdaftar **`custom.facebook`** (Secure
+  Vault), didaftarkan 9 Des 2026 23:20 WIB lewat `credentials.request_api_access`
+  (provider `facebook`, host `graph.facebook.com`, skema `api_key`,
+  penempatan `query_param:access_token`). Detail konektor:
+  `~/workspace/custom-connectors/custom.facebook/CONNECTOR.md`.
 - **Jangan pernah tulis token di file repo, di chat grup, atau di komentar
   Facebook.** Kalau token bocor, segera kabari Dorry — token bisa dicabut
   dari App Dashboard → Settings → (reset secret / hapus izin).
+- Skrip `skrip/post_facebook.py` membaca token dari environment
+  `KANTOR_FB_PAGE_TOKEN` — jalankan lewat wrapper
+  `~/workspace/custom-connectors/custom.facebook/bin/run_post_facebook.py`
+  yang mengisi variabel itu dari koneksi tersimpan. Helper baca API langsung:
+  `~/workspace/custom-connectors/custom.facebook/bin/fb_graph.py`
+  (`get <path> [--fields ...]`, `post <path> --data-json '{...}'`).
+- Token terverifikasi 9 Des 2026 23:20 WIB: `GET /1497552973439451`
+  mengembalikan id, nama "Akun Receh", kategori "Blog pribadi".
+  Posting live pertama BELUM diuji — butuh persetujuan fresh Seed untuk
+  isi postingannya, lalu cek visibilitas dari akun lain (App masih mode
+  pengembangan).
 
 ### B.5. App review — kemungkinan yang harus Seed tahu
 
-- Beberapa permission (terutama `pages_manage_posts`) **mungkin butuh app
-  review** dari Meta sebelum bisa dipakai di Page yang "live" — Meta akan
-  meminta penjelasan + video demo cara aplikasi memakainya.
-- Kalau saat setup ternyata permission ditolak / butuh review, **Fase 4
-  Facebook tertunda sampai review lolos** — sementara itu posting tetap
-  manual dari HP seperti sekarang. Ini bukan kegagalan; ini proses normal
-  Meta.
-- Dorry yang menyiapkan bahan app review-nya (penjelasan + demo) kalau
-  sampai dibutuhkan; Seed yang klik submit-nya.
+- Dalam mode pengembangan, izin-izin di atas **bisa dipakai tanpa app
+  review** untuk Page milik Seed sendiri (Seed admin App sekaligus admin
+  Page) — terbukti 9 Des 2026: token didapat dan `GET /me/accounts`
+  mengembalikan Akun Receh dengan `CREATE_CONTENT`.
+- App review (Advanced Access) baru dibutuhkan kalau aplikasi dipakai untuk
+  Page orang lain atau App dialihkan ke mode Live. Kalau sampai dibutuhkan,
+  Dorry yang menyiapkan bahan app review-nya (penjelasan + demo); Seed yang
+  klik submit-nya.
 
 ---
 
@@ -355,10 +386,10 @@ tidak bisa dikerjakan Dorry, karena semuanya butuh:
 - keputusan Seed sendiri (nama proyek, izin yang dicentang).
 
 **Langkah YouTube (A.1–A.4) SELESAI 9 Des 2026** — upload via API sudah
-bisa jalan. **Langkah Facebook (B.1–B.3) masih menunggu Seed** (terkendala
-verifikasi nomor HP, lanjut besok). Tanpa token Facebook, hanya posting
-Facebook yang belum bisa jalan via API — sementara itu posting tetap manual
-dari HP seperti biasa.
+bisa jalan. **Langkah Facebook (B.1–B.4) SELESAI 9 Des 2026 23:20 WIB** —
+token Page Akun Receh didapat, tersimpan di koneksi `custom.facebook`, dan
+terverifikasi. Posting live pertama belum diuji — butuh persetujuan fresh
+Seed untuk isi postingannya.
 
 **Cara Dorry memandu saat Seed mengerjakan:**
 1. Seed bilang "gas setup YouTube" (atau Facebook) — Dorry pandu langkah
