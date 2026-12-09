@@ -113,17 +113,35 @@ Aturan untuk semua cron (Threads, Pinterest, Adobe, drama, TikTok, hackathon):
 6. **Jangan ubah skema tanpa update README ini.** Kalau ada field baru,
    dokumentasikan dulu di sini.
 
-## Rencana Fase 2 — dashboard live di GitHub Pages
+## Dashboard live (Fase 2 — selesai 9 Des 2026)
 
-- Halaman statis di GitHub Pages yang membaca `konten-bank.json` dari repo
-  ini dan menampilkan: antrean job, kalender, hitungan per channel dan per
-  status, posting terakhir, status kredit Flow per akun Google, dan status
-  limit tulis Threads.
-- VPS Altare menjalankan cron yang push update state ke GitHub setiap
-  selesai run (pola git push via GitHub API — sudah terbukti di
-  dramadesk/bridge-amazon).
-- Space "Kantor" 3D yang ada tetap dipakai sebagai tampilan; dashboard data
-  ini pelengkapnya.
+- URL: https://seed949.github.io/kantor-seed/ (GitHub Pages, branch `main`, root)
+- Halaman statis `index.html` — satu file, tanpa build step, tanpa backend.
+  Membaca `konten-bank.json` dari repo yang sama (path relatif) lalu menampilkan:
+  ringkasan per status & per channel, antrean (antre + naskah, termasuk draf
+  teks yang bisa dibuka), sedang produksi, baru terposting, ide berikutnya,
+  serta panel status akun (kredit Flow + limit tulis Threads).
+- Label Bahasa Indonesia, responsif untuk HP Android, ikut mode terang/gelap
+  sistem. Kalau data gagal dimuat, tampil pesan error yang jelas (bukan halaman
+  kosong). Ada tombol "Muat ulang data".
+- Verifikasi live 9 Des 2026: halaman termuat, `konten-bank.json` tersaji dari
+  origin yang sama, dan render menampilkan hitungan yang cocok — total 20 item
+  (ide 8, naskah 1, produksi 2, antre 2, terposting 7, gagal 0).
+
+### Cara merevisi dashboard
+
+- **Revisi data** (tambah/ubah item, status, jadwal): ubah `konten-bank.json`
+  saja — dashboard otomatis menampilkan data baru setelah push, tanpa ubah
+  `index.html`.
+- **Revisi tampilan** (tambah bagian, ubah warna/label): ubah `index.html`,
+  lalu push ke `main` — GitHub Pages rebuild otomatis (±1 menit).
+- **Jangan** taruh kata sandi, token, atau OTP di file mana pun di repo ini
+  (repo publik).
+
+Sisa rencana Fase 2 (belum): cron VPS Altare yang push update state ke GitHub
+setiap selesai run (pola git push via GitHub API — sudah terbukti di
+dramadesk/bridge-amazon). Space "Kantor" 3D yang ada tetap dipakai sebagai
+tampilan; dashboard data ini pelengkapnya.
 
 ## Rencana Fase 3–5 (ringkas, dari laporan riset)
 
