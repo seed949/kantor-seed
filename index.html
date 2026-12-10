@@ -50,12 +50,13 @@
   }
   .stat .num{font-size:1.7rem; font-weight:700; line-height:1.1}
   .stat .lbl{font-size:.9rem; color:var(--muted); margin-top:2px}
-  .stat.st-ide .num{color:var(--ide)}
-  .stat.st-naskah .num{color:var(--naskah)}
-  .stat.st-produksi .num{color:var(--produksi)}
-  .stat.st-antre .num{color:var(--antre)}
-  .stat.st-terposting .num{color:var(--terposting)}
-  .stat.st-gagal .num{color:var(--gagal)}
+  .st-ide{--sc:var(--ide)}
+  .st-naskah{--sc:var(--naskah)}
+  .st-produksi{--sc:var(--produksi)}
+  .st-antre{--sc:var(--antre)}
+  .st-terposting{--sc:var(--terposting)}
+  .st-gagal{--sc:var(--gagal)}
+  .stat .num{color:var(--sc)}
   table{width:100%; border-collapse:collapse; background:var(--surface);
     border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:.93rem}
   th,td{padding:9px 10px; text-align:left; border-bottom:1px solid var(--border)}
@@ -71,14 +72,8 @@
   .badge{
     display:inline-block; font-size:.78rem; font-weight:600;
     padding:2px 8px; border-radius:999px; background:var(--chip-bg);
-    color:var(--muted); margin-right:6px; vertical-align:middle;
+    color:var(--sc,var(--muted)); margin-right:6px; vertical-align:middle;
   }
-  .badge.st-ide{color:var(--ide)}
-  .badge.st-naskah{color:var(--naskah)}
-  .badge.st-produksi{color:var(--produksi)}
-  .badge.st-antre{color:var(--antre)}
-  .badge.st-terposting{color:var(--terposting)}
-  .badge.st-gagal{color:var(--gagal)}
   .jadwal{font-size:.9rem; color:var(--muted); margin:2px 0 6px}
   .jadwal b{color:var(--text)}
   .catatan{font-size:.92rem; margin:6px 0 0; white-space:pre-wrap}
@@ -166,9 +161,16 @@
   }
 
   var BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  // Satu-satunya tempat yang tahu format tanggal bank konten: "YYYY-MM-DD",
+  // boleh diikuti jam "THH:MM" (dan, untuk tampilan, detik/zona waktu).
+  // Mengembalikan array match regex, atau null bila formatnya tidak dikenal.
+  function parseTanggal(str){
+    if(!str) return null;
+    return String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?/);
+  }
   function fmtTanggal(str){
     if(!str) return "";
-    var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?/);
+    var m = parseTanggal(str);
     if(!m) return String(str);
     var sisa = String(str).slice(m[0].length).trim();
     var tgl = parseInt(m[3],10) + " " + BULAN[parseInt(m[2],10)-1] + " " + m[1];
@@ -177,8 +179,7 @@
     return tgl;
   }
   function jadwalSortKey(str){
-    if(!str) return 0;
-    var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+    var m = parseTanggal(str);
     if(!m) return 0;
     var d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)));
     return d.getTime();
@@ -206,6 +207,22 @@
     if(!item.link) return "";
     return '<a class="link-btn" href="' + esc(item.link) + '" target="_blank" rel="noopener">' + esc(label || "Buka") + ' ↗</a>';
   }
+  // Satu kartu item: judul + badge + jadwal + catatan + isi tambahan + tautan.
+  // isiTambahan adalah HTML yang sudah jadi (mis. draf) atau "" bila tidak ada.
+  function cardHtml(item, linkLabel, isiTambahan){
+    return '<div class="card"><h3>' + esc(item.judul) + '</h3>' + badge(item)
+      + jadwalHtml(item) + catatanHtml(item) + (isiTambahan || "") + linkHtml(item, linkLabel) + '</div>';
+  }
+  // Satu section kartu: judul + daftar kartu, atau pesan kosong bila tidak ada item.
+  // isiTambahanUntukItem(item) mengembalikan HTML tambahan per kartu; boleh kosong.
+  function sectionHtml(judul, items, pesanKosong, linkLabel, isiTambahanUntukItem){
+    var h = "<h2>" + judul + "</h2>";
+    if(!items.length) return h + '<p class="empty">' + pesanKosong + '</p>';
+    items.forEach(function(it){
+      h += cardHtml(it, linkLabel, isiTambahanUntukItem ? isiTambahanUntukItem(it) : "");
+    });
+    return h;
+  }
 
   function render(data){
     var items = data.items || [];
@@ -227,14 +244,12 @@
 
     var h = "";
 
-    // Ringkasan per status
     h += "<h2>Ringkasan</h2><div class='grid'>";
     STATUS_ORDER.forEach(function(s){
       h += '<div class="stat st-' + s + '"><div class="num">' + byStatus[s] + '</div><div class="lbl">' + STATUS_LABEL[s] + '</div></div>';
     });
     h += "</div>";
 
-    // Per channel
     h += "<h2>Per channel</h2><table><thead><tr><th>Channel</th><th class='num'>Total</th><th>Rincian</th></tr></thead><tbody>";
     CHANNEL_ORDER.forEach(function(c){
       var ch = byChannel[c];
@@ -244,41 +259,16 @@
     });
     h += "</tbody></table>";
 
-    // Antrean (antre + naskah)
     var antre = items.filter(function(it){ return it.status === "antre" || it.status === "naskah"; });
-    h += "<h2>⏳ Antrean — perlu dikirim / disetujui</h2>";
-    if(!antre.length){
-      h += '<p class="empty">Tidak ada antrean saat ini.</p>';
-    } else {
-      antre.forEach(function(it){
-        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + drafHtml(it) + linkHtml(it, "Buka tautan") + '</div>';
-      });
-    }
+    h += sectionHtml("⏳ Antrean — perlu dikirim / disetujui", antre, "Tidak ada antrean saat ini.", "Buka tautan", drafHtml);
 
-    // Sedang produksi
     var prod = items.filter(function(it){ return it.status === "produksi"; });
-    h += "<h2>🎬 Sedang produksi</h2>";
-    if(!prod.length){
-      h += '<p class="empty">Tidak ada yang sedang diproduksi.</p>';
-    } else {
-      prod.forEach(function(it){
-        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + linkHtml(it, "Buka") + '</div>';
-      });
-    }
+    h += sectionHtml("🎬 Sedang produksi", prod, "Tidak ada yang sedang diproduksi.", "Buka");
 
-    // Baru terposting
     var posted = items.filter(function(it){ return it.status === "terposting"; })
       .sort(function(a,b){ return jadwalSortKey(b.jadwal) - jadwalSortKey(a.jadwal); });
-    h += "<h2>✅ Baru terposting</h2>";
-    if(!posted.length){
-      h += '<p class="empty">Belum ada yang terposting.</p>';
-    } else {
-      posted.forEach(function(it){
-        h += '<div class="card"><h3>' + esc(it.judul) + '</h3>' + badge(it) + jadwalHtml(it) + catatanHtml(it) + linkHtml(it, "Buka hasil") + '</div>';
-      });
-    }
+    h += sectionHtml("✅ Baru terposting", posted, "Belum ada yang terposting.", "Buka hasil");
 
-    // Ide berikutnya
     var ide = items.filter(function(it){ return it.status === "ide"; });
     h += "<h2>💡 Ide berikutnya</h2>";
     if(!ide.length){
@@ -292,21 +282,20 @@
       h += '</ul>';
     }
 
-    // Panel meta: Flow + Threads
     h += "<h2>⚙️ Status akun &amp; limit</h2>";
-    var fk = meta.flow_kredit || {};
-    if((fk.akun || []).length){
+    var flowKredit = meta.flow_kredit || {};
+    if((flowKredit.akun || []).length){
       h += '<div class="note-box"><h3>Kredit Flow (Google Veo/Flow)</h3><table><thead><tr><th>Akun</th><th class="num">Saldo</th><th>Refresh</th></tr></thead><tbody>';
-      fk.akun.forEach(function(a){
+      flowKredit.akun.forEach(function(a){
         h += "<tr><td>" + esc(a.email) + "</td><td class='num'>" + (a.saldo == null ? "?" : esc(a.saldo)) + "</td><td>" + esc(fmtTanggal(a.refresh)) + "</td></tr>";
       });
-      h += "</tbody></table>" + (fk.catatan ? "<p>" + esc(fk.catatan) + "</p>" : "") + "</div>";
+      h += "</tbody></table>" + (flowKredit.catatan ? "<p>" + esc(flowKredit.catatan) + "</p>" : "") + "</div>";
     }
-    var tl = meta.threads_limit || {};
-    if(tl.bujeel01 || tl.masbud94){
+    var threadsLimit = meta.threads_limit || {};
+    if(threadsLimit.bujeel01 || threadsLimit.masbud94){
       h += '<div class="note-box"><h3>Limit tulis Threads (teramati)</h3>';
-      if(tl.bujeel01) h += "<p><b>@bujeel01:</b> " + esc(tl.bujeel01) + "</p>";
-      if(tl.masbud94) h += "<p><b>@masbud.94:</b> " + esc(tl.masbud94) + "</p>";
+      if(threadsLimit.bujeel01) h += "<p><b>@bujeel01:</b> " + esc(threadsLimit.bujeel01) + "</p>";
+      if(threadsLimit.masbud94) h += "<p><b>@masbud.94:</b> " + esc(threadsLimit.masbud94) + "</p>";
       h += "</div>";
     }
 
